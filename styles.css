@@ -1,0 +1,848 @@
+/* styles.css */
+
+/* Fonts & Import */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+/* Theme Design Tokens */
+:root {
+  /* Default Dark Mode colors */
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e;
+  --bg-sidebar: #181818;
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --border-color: #2e2e2e;
+  
+  --accent-color: #3f88c5;
+  --accent-color-hover: #2b70ac;
+  --btn-bg: #2a2a2a;
+  --btn-hover: #3a3a3a;
+  --danger-color: #ef4444;
+  --success-color: #10b981;
+  
+  /* Board Color Themes (Default to Green) */
+  --board-light: #ececd7;
+  --board-dark: #739552;
+  
+  /* Indicators */
+  --square-selected: rgba(247, 247, 105, 0.6); /* Yellow glow */
+  --square-last-move: rgba(186, 202, 43, 0.4); /* Classic Lichess yellow-green */
+  --square-check: radial-gradient(circle, rgba(239, 68, 68, 0.9) 0%, rgba(239, 68, 68, 0.25) 60%, transparent 100%);
+  --square-valid-dot: rgba(0, 0, 0, 0.18);
+  --square-valid-ring: rgba(0, 0, 0, 0.15);
+  
+  /* Clock warnings */
+  --clock-normal-bg: #2d2d2d;
+  --clock-active-bg: #3b82f6;
+  --clock-warning-bg: #b91c1c;
+  
+  /* General shapes */
+  --border-radius-lg: 16px;
+  --border-radius-md: 8px;
+  --border-radius-sm: 4px;
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --transition-speed: 0.2s;
+  
+  /* Font Families */
+  --font-sans: 'Inter', sans-serif;
+  --font-title: 'Outfit', sans-serif;
+  --font-mono: 'Fira Code', monospace;
+}
+
+/* Light Theme Variables Toggle */
+body.light-theme {
+  --bg-primary: #f3f4f6;
+  --bg-secondary: #ffffff;
+  --bg-sidebar: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --border-color: #e5e7eb;
+  
+  --accent-color: #2563eb;
+  --accent-color-hover: #1d4ed8;
+  --btn-bg: #f3f4f6;
+  --btn-hover: #e5e7eb;
+  
+  --clock-normal-bg: #e5e7eb;
+  --clock-active-bg: #bfdbfe;
+  
+  --square-valid-dot: rgba(0, 0, 0, 0.12);
+  --square-valid-ring: rgba(0, 0, 0, 0.12);
+}
+
+/* Board Theme Customizations */
+body.theme-blue {
+  --board-light: #dee3e6;
+  --board-dark: #8ca2ad;
+}
+
+body.theme-wood {
+  --board-light: #f0d9b5;
+  --board-dark: #b58863;
+}
+
+/* Global Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  overflow-x: hidden;
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+/* App Layout Grid */
+.app-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Desktop Dual Columns */
+@media (min-width: 900px) {
+  .app-container {
+    grid-template-columns: minmax(400px, 1fr) 380px;
+    align-items: center;
+  }
+}
+
+/* Play Area (Board and cards) */
+.play-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+/* Player Info Banner Cards */
+.player-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: clamp(280px, 80vmin, 640px);
+  padding: 10px 16px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-speed);
+}
+
+/* Highlight Active Turn Card */
+.player-card.active-turn {
+  border-color: var(--accent-color);
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.player-name-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-name {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.player-advantage {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--success-color);
+  background-color: rgba(16, 185, 129, 0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.captured-pieces {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+}
+
+.captured-pieces img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+/* Digital Chess Clocks */
+.player-clock {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--border-radius-sm);
+  background-color: var(--clock-normal-bg);
+  min-width: 90px;
+  text-align: center;
+  letter-spacing: 0.5px;
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+body.light-theme .player-clock {
+  color: var(--text-primary);
+}
+
+/* Active turn clock states */
+.player-card.active-turn .player-clock {
+  background-color: var(--clock-active-bg);
+  color: #ffffff;
+}
+
+/* Warn player under low time */
+.player-clock.low-time {
+  background-color: var(--clock-warning-bg) !important;
+  color: #ffffff !important;
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.9; }
+  100% { opacity: 1; filter: brightness(1.2); }
+}
+
+/* Chessboard Container Frame */
+.board-container {
+  position: relative;
+  width: 100%;
+  max-width: clamp(280px, 80vmin, 640px);
+  aspect-ratio: 1 / 1;
+  background-color: var(--board-dark);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 4px solid var(--bg-secondary);
+}
+
+/* The actual 8x8 Grid */
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+/* Individual Board Squares */
+.square {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color var(--transition-speed);
+}
+
+.light-square {
+  background-color: var(--board-light);
+}
+
+.dark-square {
+  background-color: var(--board-dark);
+}
+
+/* Coordinate Notation Labels */
+.coordinate-label {
+  position: absolute;
+  font-size: 0.65rem;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.rank-label {
+  top: 4px;
+  left: 4px;
+}
+
+.file-label {
+  bottom: 4px;
+  right: 4px;
+}
+
+/* Color coordination of notation labels based on square backgrounds */
+.light-square .coordinate-label {
+  color: var(--board-dark);
+}
+
+.dark-square .coordinate-label {
+  color: var(--board-light);
+}
+
+/* Chess pieces images styling */
+.chess-piece {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  z-index: 20;
+  cursor: grab;
+  touch-action: none; /* Crucial for Pointer Events dragging */
+  transition: transform 0.05s ease-out; /* Smooth micromovements */
+}
+
+.chess-piece:active {
+  cursor: grabbing;
+}
+
+/* Dragging status of piece */
+.chess-piece.dragging {
+  cursor: grabbing;
+  z-index: 1000 !important;
+  pointer-events: none; /* Pass events underneath */
+}
+
+/* Indicator overlays on squares */
+
+/* Selected square highlight */
+.square.selected-square::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: var(--square-selected);
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* Last move square highlights */
+.square.last-move-source::after,
+.square.last-move-target::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: var(--square-last-move);
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* Check red highlight on King square */
+.square.king-in-check::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--square-check);
+  z-index: 15;
+  pointer-events: none;
+  animation: pulse-check 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-check {
+  0% { transform: scale(1.0); opacity: 0.75; }
+  100% { transform: scale(1.05); opacity: 1.0; }
+}
+
+/* Drag hover square indicator */
+.square.drag-hover::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.25);
+  border: 3px dashed var(--accent-color);
+  box-sizing: border-box;
+  z-index: 16;
+  pointer-events: none;
+}
+
+/* Valid Move Markers (Subtle Dots / Rings) */
+.valid-move-dot {
+  width: 24%;
+  height: 24%;
+  background-color: var(--square-valid-dot);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.valid-move-capture-ring {
+  width: 80%;
+  height: 80%;
+  border: 4px solid var(--square-valid-ring);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* Sidebar UI Container */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-lg);
+  height: 100%;
+  max-height: 800px;
+}
+
+/* Sidebar Sections Layout */
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.sidebar-title {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.5px;
+}
+
+/* Theme / Settings buttons */
+.theme-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-primary);
+  background-color: var(--btn-bg);
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+.theme-icon-btn:hover {
+  background-color: var(--btn-hover);
+}
+
+/* Custom form selector inputs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-select, .form-input {
+  font-family: var(--font-sans);
+  background-color: var(--btn-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+  outline: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition-speed);
+}
+
+.form-select:focus, .form-input:focus {
+  border-color: var(--accent-color);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Move Log PGN List Panel */
+.move-log-container {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  background-color: var(--bg-secondary);
+  height: 250px;
+}
+
+.move-log-header {
+  background-color: var(--btn-bg);
+  padding: 8px 12px;
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Move Log Grid list scrollable */
+.move-log-list {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+
+/* Standard PGN Move Row representation */
+.move-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr;
+  padding: 6px 12px;
+  align-items: center;
+}
+
+.move-row:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+body.light-theme .move-row:nth-child(even) {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.move-number {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Play move labels scrubbing links */
+.move-btn {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+.move-btn:hover {
+  background-color: var(--btn-hover);
+  color: var(--text-light);
+}
+
+.move-btn.active-history {
+  background-color: var(--accent-color);
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+/* Scrubbing Control Buttons */
+.scrub-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border-color);
+  background-color: var(--btn-bg);
+}
+
+.scrub-btn {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  padding: 10px 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+.scrub-btn:hover {
+  background-color: var(--btn-hover);
+  color: var(--text-light);
+}
+
+.scrub-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Live indicators when playing historical scrubbing */
+.live-indicator-banner {
+  background-color: var(--danger-color);
+  color: white;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  animation: pulse-live 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-live {
+  0% { filter: brightness(1); }
+  100% { filter: brightness(1.25); }
+}
+
+/* Button style */
+.btn-primary {
+  font-family: var(--font-sans);
+  background-color: var(--accent-color);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--border-radius-md);
+  padding: 12px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: background-color var(--transition-speed), transform 0.1s ease-active;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-color-hover);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  font-family: var(--font-sans);
+  background-color: var(--btn-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: background-color var(--transition-speed), border-color var(--transition-speed);
+}
+
+.btn-secondary:hover {
+  background-color: var(--btn-hover);
+}
+
+.game-controls-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Game Status Notifications Alert */
+.game-status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--border-radius-md);
+  background-color: rgba(63, 136, 197, 0.1);
+  border: 1px solid rgba(63, 136, 197, 0.25);
+  text-align: center;
+  align-items: center;
+}
+
+.game-status-title {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.game-status-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Pawn Promotion Overlay Modal Screen */
+.promotion-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.promotion-modal {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: modal-enter 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modal-enter {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.promotion-modal h3 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.promotion-pieces {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.promotion-btn {
+  background-color: var(--btn-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 12px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: background-color var(--transition-speed), border-color var(--transition-speed);
+}
+
+.promotion-btn:hover {
+  background-color: var(--btn-hover);
+  border-color: var(--accent-color);
+}
+
+.promotion-btn img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.promotion-btn span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Flip board classes */
+.auto-flip-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-secondary);
+  padding: 10px 14px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--border-color);
+}
+
+/* Simple switch checkbox toggle style */
+.switch-label-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switch-label-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.switch-label-desc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--btn-bg);
+  transition: .4s;
+  border-radius: 24px;
+  border: 1px solid var(--border-color);
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--text-primary);
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+input:checked + .slider:before {
+  transform: translateX(22px);
+  background-color: white;
+}

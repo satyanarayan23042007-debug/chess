@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Chess - Play Against Stockfish or Local Friends</title>
+  <meta name="description" content="Experience a world-class, high-performance web-based chess application with fluid animations, Pointer Event dragging, captured pieces advantage counter, and Stockfish AI integration.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Left Column: Play Area (Opponent Banner, Board, Player Banner) -->
+    <div class="play-area">
+      
+      <!-- Top Card (Opponent) -->
+      <div id="opponent-card" class="player-card">
+        <div class="player-info">
+          <div class="player-name-wrapper">
+            <span id="opponent-name" class="player-name">Stockfish AI (Level 5)</span>
+            <span id="opponent-advantage" class="player-advantage" style="display: none;">+0</span>
+          </div>
+          <div id="opponent-captured" class="captured-pieces">
+            <!-- Dynamically populated captured piece icons -->
+          </div>
+        </div>
+        <div id="opponent-clock" class="player-clock">10:00</div>
+      </div>
+      
+      <!-- Chessboard Container Frame -->
+      <div class="board-container">
+        <div id="board" class="chess-board">
+          <!-- 64 Squares dynamically injected by board.js -->
+        </div>
+      </div>
+      
+      <!-- Bottom Card (Player) -->
+      <div id="player-card" class="player-card">
+        <div class="player-info">
+          <div class="player-name-wrapper">
+            <span id="player-name" class="player-name">Player</span>
+            <span id="player-advantage" class="player-advantage" style="display: none;">+0</span>
+          </div>
+          <div id="player-captured" class="captured-pieces">
+            <!-- Dynamically populated captured piece icons -->
+          </div>
+        </div>
+        <div id="player-clock" class="player-clock">10:00</div>
+      </div>
+      
+    </div>
+    
+    <!-- Right Column: Sidebar Navigation & Game Control Center -->
+    <div class="sidebar">
+      
+      <!-- Header -->
+      <div class="sidebar-header">
+        <h1 class="sidebar-title">Apex Chess</h1>
+        <button id="theme-toggle-btn" class="theme-icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <!-- Moon Icon (Default Dark Theme, clicking switches to sun) -->
+          <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+      
+      <!-- Game Mode Setup -->
+      <div class="sidebar-section">
+        <div class="form-group">
+          <label class="form-label" for="game-mode-select">Game Mode</label>
+          <select id="game-mode-select" class="form-select">
+            <option value="vs-computer">Player vs. Computer (AI)</option>
+            <option value="local">Local Multiplayer (Pass & Play)</option>
+          </select>
+        </div>
+        
+        <!-- Computer Settings Row (Visible in Computer Mode) -->
+        <div id="ai-settings-row" class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="ai-level-select">AI Level</label>
+            <select id="ai-level-select" class="form-select">
+              <option value="1">Level 1 (Beginner)</option>
+              <option value="2">Level 2</option>
+              <option value="3">Level 3</option>
+              <option value="4">Level 4</option>
+              <option value="5" selected>Level 5 (Medium)</option>
+              <option value="6">Level 6</option>
+              <option value="7">Level 7</option>
+              <option value="8">Level 8 (Hard)</option>
+              <option value="9">Level 9</option>
+              <option value="10">Level 10 (Master)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ai-color-select">AI Plays As</label>
+            <select id="ai-color-select" class="form-select">
+              <option value="black" selected>Black</option>
+              <option value="white">White</option>
+              <option value="random">Random</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Local Multiplayer Settings Row (Visible in Local Mode) -->
+        <div id="local-settings-row" class="auto-flip-switch" style="display: none;">
+          <div class="switch-label-wrapper">
+            <span class="switch-label-title">Auto-Flip Board</span>
+            <span class="switch-label-desc">Flip board view on turn changes</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="auto-flip-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <!-- Timer Settings Row -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="clock-time-select">Initial Time</label>
+            <select id="clock-time-select" class="form-select">
+              <option value="60">1 Min (Bullet)</option>
+              <option value="180">3 Min (Blitz)</option>
+              <option value="300" selected>5 Min (Blitz)</option>
+              <option value="600">10 Min (Rapid)</option>
+              <option value="1800">30 Min (Classical)</option>
+              <option value="unlimited">Unlimited Clocks</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="clock-increment-select">Increment</label>
+            <select id="clock-increment-select" class="form-select">
+              <option value="0" selected>+0 Sec</option>
+              <option value="1">+1 Sec</option>
+              <option value="2">+2 Sec</option>
+              <option value="5">+5 Sec</option>
+              <option value="10">+10 Sec</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Board Aesthetics Theme -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="board-theme-select">Board Colors</label>
+            <select id="board-theme-select" class="form-select">
+              <option value="green">Classic Green</option>
+              <option value="blue">Sleek Blue</option>
+              <option value="wood">Rustic Wood</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">&nbsp;</label>
+            <button id="new-game-btn" class="btn-primary" title="Start a brand new game">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 6H16.035" />
+              </svg>
+              New Game
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- PGN Move Log Section -->
+      <div class="sidebar-section">
+        <div class="move-log-container">
+          <div class="move-log-header">Move History</div>
+          <div id="move-list" class="move-log-list">
+            <!-- Dynamically populated moves list -->
+            <div id="no-moves-msg" style="padding: 16px; color: var(--text-secondary); text-align: center; font-style: italic;">
+              No moves played yet.
+            </div>
+          </div>
+          
+          <!-- History Scrubbing Navigation Panel -->
+          <div class="scrub-controls">
+            <button id="scrub-first-btn" class="scrub-btn" title="Go to Beginning" disabled>
+              &lt;&lt;
+            </button>
+            <button id="scrub-prev-btn" class="scrub-btn" title="Go Back" disabled>
+              &lt;
+            </button>
+            <button id="scrub-next-btn" class="scrub-btn" title="Go Forward" disabled>
+              &gt;
+            </button>
+            <button id="scrub-last-btn" class="scrub-btn" title="Go to Live Game" disabled>
+              &gt;&gt;
+            </button>
+          </div>
+        </div>
+        
+        <!-- Live History Scrub Banner -->
+        <div id="scrub-banner" class="live-indicator-banner" style="display: none;">
+          <span>Viewing History. Click here to return to Live Game.</span>
+        </div>
+      </div>
+      
+      <!-- Game Over Status Alert -->
+      <div id="status-panel" class="game-status-panel" style="display: none;">
+        <span id="status-title" class="game-status-title">Checkmate!</span>
+        <span id="status-desc" class="game-status-desc">White wins by checkmate.</span>
+      </div>
+      
+      <!-- Action Controls -->
+      <div class="game-controls-row">
+        <button id="resign-btn" class="btn-secondary" title="Resign the current game">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+          </svg>
+          Resign
+        </button>
+        <button id="flip-board-btn" class="btn-secondary" title="Flip Board Orientation">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          Flip Board
+        </button>
+      </div>
+      
+    </div>
+  </div>
+  
+  <!-- Script entrypoint script -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
